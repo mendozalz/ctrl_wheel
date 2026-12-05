@@ -9,4 +9,5 @@ _t/
 switchboard.json
 CtrlWheel.exe
 node_modules/
+build/
 dist/

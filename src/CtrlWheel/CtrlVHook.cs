@@ -27,7 +27,9 @@ internal sealed class CtrlVHook : IDisposable
     const int VK_V = 0x56, VK_ESCAPE = 0x1B, VK_CONTROL = 0x11, VK_LCONTROL = 0xA2, VK_RCONTROL = 0xA3;
     /// <summary>Marks CtrlWheel's own SendInput keys.</summary>
     static readonly IntPtr Mine = new(0x9A57E);
+#if DEBUG
     static readonly IntPtr TestMark = new(0x7E57AB1E);
+#endif
 
     enum State { Idle, Pending, Open, Consumed }
 
@@ -88,9 +90,12 @@ internal sealed class CtrlVHook : IDisposable
         try
         {
             var k = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(l);
-            // Injected keys pass straight through — except ones carrying the test marker, which the test
-            // scripts use to stand in for real key presses (nothing else sends that value).
+            // Injected keys pass straight through. In DEBUG builds, TestMark allows test scripts to simulate presses.
+#if DEBUG
             if ((k.flags & LLKHF_INJECTED) != 0 && k.extra != TestMark) return CallNextHookEx(IntPtr.Zero, code, w, l);
+#else
+            if ((k.flags & LLKHF_INJECTED) != 0) return CallNextHookEx(IntPtr.Zero, code, w, l);
+#endif
             int msg = (int)w, vk = (int)k.vkCode;
             bool down = msg is WM_KEYDOWN or WM_SYSKEYDOWN, up = msg is WM_KEYUP or WM_SYSKEYUP;
 

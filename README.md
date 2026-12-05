@@ -2,13 +2,16 @@
 
 A paste wheel for Ctrl+V
 
+> **Fork Notice & Credits:** This repository is a fork of [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), originally created by **Yury Mikhno**. All original credit belongs to him — this fork adds a native GTK3/Cairo Linux (X11) experience, sticky click-to-paste wheel interaction, native `.deb` packaging, and security hardening.
+
 Hold V a little longer and translucent glass circles appear around the cursor: a table, plain text, a list, or one of the last copies.
 
 <p align="center">
   <img src="docs/screenshots/ctrlwheel_gif.gif" alt="CtrlWheel example gif" width="520" />
 </p>
 
-Author: Yury Mikhno
+Original Author: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))
+Linux Fork Maintainer: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/mendozalz/ctrl_wheel))
 
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -72,15 +75,28 @@ In the tray, **Permissions → Launch at startup** shows whether CtrlWheel opens
 
 The installer copies the app into Applications and signs that copy on this Mac. The disk image itself stays unsigned.
 
-### Linux
+### Linux (X11)
 
-You need an X11 session (or XWayland). Wayland without X11 does not hand over the global Ctrl+V key.
+You need an X11 session (or XWayland). Wayland without X11 does not hand over the global `Ctrl+V` key.
 
-1. Download and unpack **`CtrlWheel-1.3.0-linux.tar.gz`** from [GitHub Releases](https://github.com/Duneholy/ctrl_wheel/releases/latest).
-2. Install Python 3 with Tk and venv support, plus `xclip`. On Debian or Ubuntu, install `python3-tk`, `python3-venv`, and `xclip`.
-3. Run `bash linux/run.sh` from the extracted directory.
+This fork upgrades the Linux version to a native **GTK3 + Cairo** translucent glass wheel with an **AyatanaAppIndicator3** system tray icon, single-instance locking, X11 auto-repeat filtering, and sticky click-to-paste interaction (hold `Ctrl+V` ~300 ms to open, release keys, click an option or recent copy to paste, or press `Esc` / right-click to cancel).
 
-The icon appears in the tray.
+#### Build & Install `.deb` (Debian / Ubuntu)
+
+```bash
+bash linux/build-deb.sh
+sudo apt install ./dist/ctrlwheel_1.3.0_all.deb
+ctrlwheel &
+```
+
+#### Run from source
+
+```bash
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 xclip python3-venv
+bash linux/run.sh
+```
+
+The icon appears in the system tray.
 
 ---
 
@@ -108,6 +124,8 @@ Stack: **C#**, **.NET**, **WPF**.
 
 ---
 
-## License
+## Credits & License
+
+Originally created by **Yury Mikhno** at [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel).
 
 [MIT](LICENSE) © Yury Mikhno, 2026

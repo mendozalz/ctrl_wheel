@@ -272,7 +272,11 @@ internal sealed class PasteApp : IDisposable
                         PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                     await server.WaitForConnectionAsync();
                     using var reader = new StreamReader(server);
-                    string command = ((await reader.ReadLineAsync()) ?? "").Trim().ToLowerInvariant();
+                    var buf = new char[256];
+                    int read = await reader.ReadAsync(buf, 0, buf.Length);
+                    string raw = new string(buf, 0, read);
+                    int nl = raw.IndexOfAny(['\r', '\n']);
+                    string command = (nl >= 0 ? raw[..nl] : raw).Trim().ToLowerInvariant();
                     Log.Write($"pipe command: {command}");
                     _ = _app.Dispatcher.BeginInvoke(() =>
                     {
