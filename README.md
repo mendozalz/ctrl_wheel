@@ -1,17 +1,19 @@
 # CtrlWheel
 
-A paste wheel for Ctrl+V
+[Español](README.md) · [English](README.en.md)
 
-> **Fork Notice & Credits:** This repository is a fork of [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), originally created by **Yury Mikhno**. All original credit belongs to him — this fork adds a native GTK3/Cairo Linux (X11) experience, sticky click-to-paste wheel interaction, native `.deb` packaging, and security hardening.
+Una rueda de pegado rápido para `Ctrl+V`
 
-Hold V a little longer and translucent glass circles appear around the cursor: a table, plain text, a list, or one of the last copies.
+> **Créditos y aviso de fork:** Este repositorio es un fork de [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), creado originalmente por **Yury Mikhno**. Todo el crédito original le pertenece a él; este fork añade una experiencia nativa en **GTK3 + Cairo** para Linux (X11), interacción con rueda fija al hacer clic, empaquetado nativo `.deb` y mejoras de seguridad.
+
+Mantén `Ctrl+V` un instante más y aparecerán círculos translúcidos alrededor del cursor para pegar como tabla, texto sin formato, lista o elegir una de las últimas copias.
 
 <p align="center">
-  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="CtrlWheel example gif" width="520" />
+  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="Ejemplo de uso de CtrlWheel" width="520" />
 </p>
 
-Original Author: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))
-Linux Fork Maintainer: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/mendozalz/ctrl_wheel))
+Autor original: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))  
+Mantenedor del fork: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/mendozalz/ctrl_wheel))
 
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -21,111 +23,133 @@ Linux Fork Maintainer: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/
 
 ---
 
-A handy tool for Markdown files and code. A short Ctrl+V still pastes the text as usual. Everything stays on your computer and is never sent anywhere.
+Una herramienta práctica para archivos Markdown, código y texto diario. Un toque rápido de `Ctrl+V` sigue pegando normalmente. Todo se ejecuta localmente en tu equipo y nunca se envía nada a la red.
 
 ---
 
-## What's inside
+## Qué incluye
 
-| Section | Description |
+| Sección | Descripción |
 | --- | --- |
-| As a table | Appears when the copy is a table: tabs, a Markdown table, CSV, or columns lined up with spaces. Pastes it as a table. |
-| Plain text | Appears whenever the clipboard has text. Pastes that text unchanged. |
-| As a list | Appears when the copy has lines or list markers. Pastes one bullet per line. |
-| Recent copies | The last 10 texts copied while CtrlWheel is running, newest first. Aim at a row under the wheel and let go of V. |
-| Section color | Right-click the tray icon, the item just after Sections. A round palette, like Photoshop. Select applies the color. |
-| Section Transparency | The next item. On macOS the slider runs from 1% (clear glass) to 100% (opaque frost). On Windows and Linux it starts at 10%. 100% is fully opaque. OK applies it. |
+| **As a table** (Como tabla) | Aparece cuando lo copiado tiene estructura tabular: tabulaciones, tabla Markdown, CSV o columnas alineadas con espacios. Lo pega como tabla. |
+| **Plain text** (Texto plano) | Aparece siempre que haya texto en el portapapeles. Pega el texto sin formato. |
+| **As a list** (Como lista) | Aparece cuando el texto tiene varias líneas o viñetas. Pega una viñeta por línea. |
+| **Recent copies** (Copias recientes) | Guarda en memoria las últimas 10 copias mientras CtrlWheel está activo (de la más reciente a la más antigua). |
+| **Section color** (Color de sección) | Desde el menú del icono en la bandeja del sistema, permite elegir el color de resalte. |
+| **Section Transparency** (Transparencia) | Permite ajustar la opacidad del efecto vidrio (1%–100% en macOS; 10%–100% en Windows y Linux). |
 
-A quick Ctrl+V, a password field, and shortcuts that also use Shift, Alt, or Win leave the wheel alone.
+Un toque rápido de `Ctrl+V`, los campos de contraseña y los atajos que combinan `Shift`, `Alt` o `Win` no activan la rueda.
 
 <p align="center">
-  <img src="docs/screenshots/macos-wheel.png" alt="CtrlWheel on macOS with As a list selected and its paste preview open" width="329" />
+  <img src="docs/screenshots/macos-wheel.png" alt="CtrlWheel mostrando la rueda y la vista previa de lista" width="329" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/macos-recent.png" alt="CtrlWheel on macOS with recent copies open, newest first" width="471" />
+  <img src="docs/screenshots/macos-recent.png" alt="CtrlWheel mostrando el historial de copias recientes" width="471" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/macos-color.png" alt="Section color: a round palette and a Select button" width="360" />
-  <img src="docs/screenshots/macos-transparency.png" alt="Section Transparency on macOS, with a slider from 1% clear glass to 100% opaque frost" width="360" />
+  <img src="docs/screenshots/macos-color.png" alt="Selector de color de sección" width="360" />
+  <img src="docs/screenshots/macos-transparency.png" alt="Control de transparencia de sección" width="360" />
 </p>
 
 ---
 
-## Launch
-
-### Windows 10 and 11
-
-The same `CtrlWheel.exe` runs on Windows 10 and Windows 11. Double-click **`CtrlWheel.exe`**. No window appears: the program sits in the tray. Quit closes it.
-
-From the first launch it starts with Windows. Turn that off in the tray, under Start with Windows.
-
-The ready file is in [releases](https://github.com/Duneholy/ctrl_wheel/releases). A clone of the repo does not include it: build it yourself from `src/CtrlWheel`.
-
-### macOS
-
-On a Mac, paste is Command+V. Hold Command and V a little longer and the wheel opens. Click a section, or the center **Paste** button, to paste without letting go of the keys. The center pastes the copy in its original format. Esc closes the wheel and pastes nothing.
-
-1. Download **`CtrlWheel-1.3.0.dmg`** from [GitHub Releases](https://github.com/Duneholy/ctrl_wheel/releases/latest). One disk image covers Apple Silicon and Intel Macs.
-2. Open the disk image and run **`Install CtrlWheel.command`**. If macOS asks the first time, choose Open.
-3. Turn **CtrlWheel** on under **Device management & data access** (Управление устройством и доступ к данным) and **Input Monitoring** (Мониторинг ввода). If a switch is already on from an older copy, remove that row and add `/Applications/CtrlWheel.app`.
-
-In the tray, **Permissions → Launch at startup** shows whether CtrlWheel opens at login. Click it to open Login Items, where you can add or remove CtrlWheel.
-
-The installer copies the app into Applications and signs that copy on this Mac. The disk image itself stays unsigned.
+## Instalación y uso
 
 ### Linux (X11)
 
-You need an X11 session (or XWayland). Wayland without X11 does not hand over the global `Ctrl+V` key.
+Requiere una sesión **X11** (o XWayland). Wayland puro no permite capturar el atajo global `Ctrl+V`.
 
-This fork upgrades the Linux version to a native **GTK3 + Cairo** translucent glass wheel with an **AyatanaAppIndicator3** system tray icon, single-instance locking, X11 auto-repeat filtering, and sticky click-to-paste interaction (hold `Ctrl+V` ~300 ms to open, release keys, click an option or recent copy to paste, or press `Esc` / right-click to cancel).
+Este fork mejora la versión de Linux con:
+- Rueda translúcida nativa en **GTK3 + Cairo**.
+- Icono de bandeja nativo con **AyatanaAppIndicator3**.
+- **Rueda fija al soltar `Ctrl+V`**: mantén `Ctrl+V` (~300 ms) para abrirla, suelta las teclas y haz **clic** en una opción o en cualquier fila de *Recent copies* para pegar (también puedes moverte con `↑`/`↓` y confirmar con `Enter`, o cancelar con `Esc` / clic derecho / clic fuera).
+- Filtrado de *auto-repeat* de X11 y bloqueo de instancia única.
 
-#### Build & Install `.deb` (Debian / Ubuntu)
+#### Opción 1: Instalar desde el Release `.deb` (Debian / Ubuntu)
+
+Descarga **`ctrlwheel_1.3.0_all.deb`** desde [Releases de este fork](https://github.com/mendozalz/ctrl_wheel/releases/latest) e instálalo:
 
 ```bash
+sudo apt install ./ctrlwheel_1.3.0_all.deb
+ctrlwheel &
+```
+
+#### Opción 2: Compilar el paquete `.deb` desde el código fuente
+
+```bash
+git clone https://github.com/mendozalz/ctrl_wheel.git
+cd ctrl_wheel
 bash linux/build-deb.sh
 sudo apt install ./dist/ctrlwheel_1.3.0_all.deb
 ctrlwheel &
 ```
 
-#### Run from source
+#### Opción 3: Ejecutar directamente desde el código fuente
 
 ```bash
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 xclip python3-venv
 bash linux/run.sh
 ```
 
-The icon appears in the system tray.
+El icono aparecerá en la bandeja del sistema.
 
 ---
 
-## Where to start
+### Windows 10 y 11
 
-1. Launch `CtrlWheel.exe`.
-2. Copy some text and hold Ctrl+V a little longer than usual.
-3. Aim at a section and let go of V. Esc, or the center of the wheel, pastes nothing.
-4. The highlight color changes from a right-click on the tray icon.
+El mismo ejecutable `CtrlWheel.exe` funciona en Windows 10 y Windows 11. Al abrirlo se ejecuta en la bandeja del sistema sin ventanas visibles (y ofrece la opción *Start with Windows* en el menú del icono).
 
----
+#### Compilar `CtrlWheel.exe` desde este repositorio
 
-## How it's built
+Requisitos en Windows:
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (con soporte de escritorio para Windows).
 
+Pasos en PowerShell o terminal:
+
+```powershell
+git clone https://github.com/mendozalz/ctrl_wheel.git
+cd ctrl_wheel
+dotnet publish src/CtrlWheel/CtrlWheel.csproj -c Release -o publish
 ```
-src/CtrlWheel/         # Windows 10 and 11
-desktop/             # macOS, the app inside the dmg
-linux/               # Linux (X11)
-shared/              # shared section logic for Linux
-```
 
-Settings and a short log live in `%APPDATA%\CtrlWheel` on Windows. On macOS that is `~/Library/Application Support/CtrlWheel`, on Linux `~/.config/CtrlWheel`. The log records only what happened, never the copied text itself. Recent copies stay in memory while the program is running.
+Esto genera un único ejecutable autocontenido en **`publish\CtrlWheel.exe`** (`win-x64`, con .NET incluido, listo para ejecutar sin instalar nada adicional).
 
-Stack: **C#**, **.NET**, **WPF**.
+> También puedes descargar compilaciones previas oficiales desde los [releases del repositorio original](https://github.com/Duneholy/ctrl_wheel/releases).
 
 ---
 
-## Credits & License
+### macOS
 
-Originally created by **Yury Mikhno** at [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel).
+En macOS el atajo es `Command+V`. Mantén `Command+V` un instante más para abrir la rueda; haz clic en una sección o en el botón central **Paste** para pegar, o pulsa `Esc` para cancelar.
+
+1. Descarga **`CtrlWheel-1.3.0.dmg`** desde [Releases del repositorio original](https://github.com/Duneholy/ctrl_wheel/releases/latest) (compatible con Apple Silicon e Intel).
+2. Abre el archivo `.dmg` y ejecuta **`Install CtrlWheel.command`**.
+3. Activa **CtrlWheel** en **Privacidad y seguridad → Accesibilidad** y **Supervisión de entrada (Input Monitoring)**.
+
+---
+
+## Estructura del proyecto
+
+```text
+src/CtrlWheel/       # Windows 10 y 11 (C# / .NET / WPF)
+desktop/             # macOS (Electron)
+linux/               # Linux X11 (Python / GTK3 / AyatanaAppIndicator3 / build-deb.sh)
+shared/              # Lógica compartida y rueda GTK3+Cairo para Linux
+```
+
+La configuración se guarda localmente en:
+- **Windows:** `%APPDATA%\CtrlWheel`
+- **macOS:** `~/Library/Application Support/CtrlWheel`
+- **Linux:** `~/.config/CtrlWheel`
+
+Las copias recientes viven únicamente en memoria mientras el programa está en ejecución.
+
+---
+
+## Créditos y Licencia
+
+Proyecto creado originalmente por **Yury Mikhno** en [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel).
 
 [MIT](LICENSE) © Yury Mikhno, 2026
