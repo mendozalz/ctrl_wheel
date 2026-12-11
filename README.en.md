@@ -59,6 +59,7 @@ Three practical reasons drove the redesign in this fork:
 | **Manage Recent Copies…** | Dedicated dark-glass GTK dialog (via the palette's **Manage** button or the tray menu) with multi-select checkboxes, *Select all*, **Delete selected**, **Clear all**, per-row delete, and drag-and-drop (`⋮⋮`) or `↑`/`↓` reordering. |
 | **Accent color…** | Pick any highlight color; ambient glows, pills, borders, and text contrast adapt automatically. |
 | **Glass Transparency…** | Slider from 10% (sleek smoked glass) to 100% (solid obsidian). |
+| **Start with system** | Toggle in the tray menu to launch CtrlWheel automatically at login (manages `~/.config/autostart/ctrlwheel.desktop` via XDG Autostart). |
 
 A quick `Ctrl+V`, password fields, and shortcuts combining `Shift`, `Alt`, or `Win` leave the palette alone.
 

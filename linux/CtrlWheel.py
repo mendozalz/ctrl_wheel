@@ -47,7 +47,15 @@ except (ImportError, ValueError):
 from Xlib import X, XK, display
 from Xlib.ext import xtest
 
-from logic import History, load_settings, save_settings
+from logic import (
+    History,
+    autostart_enabled,
+    desktop_exec,
+    load_settings,
+    repair_autostart,
+    save_settings,
+    set_autostart,
+)
 from ui_gtk import Wheel, color_dialog, history_dialog, transparency_dialog
 
 V_KEYSYM = XK.string_to_keysym("v")
@@ -74,6 +82,21 @@ def _find_icon_path() -> str:
         if path.exists():
             return str(path)
     return "edit-paste"
+
+
+def _autostart_exec() -> str:
+    script = Path(__file__).resolve()
+    deb_bin = Path("/usr/bin/ctrlwheel")
+    deb_script = Path("/usr/share/ctrlwheel/CtrlWheel.py")
+    if deb_bin.is_file() and script == deb_script:
+        return str(deb_bin)
+    return desktop_exec([sys.executable, str(script)])
+
+
+def _autostart_icon() -> str:
+    if Path("/usr/share/icons/hicolor/256x256/apps/ctrlwheel.png").is_file():
+        return "ctrlwheel"
+    return _find_icon_path()
 
 
 def clip_targets() -> set[str]:
@@ -173,6 +196,7 @@ class App:
         self._last_draw_state = None
         self._last_ptr: tuple[int, int] | None = None
 
+        repair_autostart(_autostart_exec(), _autostart_icon())
         self._setup_tray()
         GLib.timeout_add(20, self.pump)
 
@@ -222,6 +246,12 @@ class App:
         self._check_items["on"] = on_item
         menu.append(on_item)
 
+        autostart_item = Gtk.CheckMenuItem(label="Start with system")
+        autostart_item.set_active(autostart_enabled())
+        autostart_item.connect("toggled", self._on_toggle_autostart)
+        self._check_items["autostart"] = autostart_item
+        menu.append(autostart_item)
+
         menu.append(Gtk.SeparatorMenuItem())
 
         manage_item = Gtk.MenuItem(label="Manage Recent Copies…")
@@ -251,6 +281,18 @@ class App:
             return
         self.settings[key] = item.get_active()
         save_settings(self.settings)
+
+    def _on_toggle_autostart(self, item: Gtk.CheckMenuItem) -> None:
+        if self._updating_menu:
+            return
+        want = item.get_active()
+        if not set_autostart(want, _autostart_exec(), _autostart_icon()):
+            print("CtrlWheel: failed to update autostart entry.", file=sys.stderr)
+            self._updating_menu = True
+            try:
+                item.set_active(autostart_enabled())
+            finally:
+                self._updating_menu = False
 
     def pick_color(self) -> bool:
         picked = color_dialog(self.settings["accent"])

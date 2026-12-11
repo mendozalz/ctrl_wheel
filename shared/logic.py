@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -53,6 +54,94 @@ def load_settings() -> dict:
 def save_settings(data: dict) -> None:
     path = settings_dir() / "settings.json"
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def autostart_path() -> Path:
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+    return config_home / "autostart" / "ctrlwheel.desktop"
+
+
+def _desktop_quote(arg: str) -> str:
+    if not arg or any(ch in arg for ch in ' \t\n"\'\\><~|&;$*?#()`'):
+        escaped = (
+            arg.replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("`", "\\`")
+            .replace("$", "\\$")
+        )
+        return f'"{escaped}"'
+    return arg
+
+
+def desktop_exec(args: Iterable[str]) -> str:
+    return " ".join(_desktop_quote(str(a)) for a in args)
+
+
+def autostart_enabled() -> bool:
+    path = autostart_path()
+    if not path.is_file():
+        return False
+    try:
+        for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            k = key.strip().lower()
+            v = val.strip().lower()
+            if k == "hidden" and v == "true":
+                return False
+            if k == "x-gnome-autostart-enabled" and v == "false":
+                return False
+        return True
+    except OSError:
+        return False
+
+
+def set_autostart(enabled: bool, exec_cmd: str, icon: str = "ctrlwheel") -> bool:
+    path = autostart_path()
+    if not enabled:
+        try:
+            path.unlink(missing_ok=True)
+            return True
+        except OSError:
+            return False
+
+    content = "\n".join([
+        "[Desktop Entry]",
+        "Type=Application",
+        "Version=1.0",
+        "Name=CtrlWheel",
+        "Comment=Floating dark-glass Recent Copies picker for Ctrl+V",
+        f"Exec={exec_cmd}",
+        f"Icon={icon}",
+        "Terminal=false",
+        "Categories=Utility;",
+        "StartupNotify=false",
+        "X-GNOME-Autostart-enabled=true",
+        "X-GNOME-Autostart-Delay=2",
+        "",
+    ])
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return True
+    except OSError:
+        return False
+
+
+def repair_autostart(exec_cmd: str, icon: str = "ctrlwheel") -> bool:
+    """If autostart is already enabled, keep its Exec/Icon pointing at this copy."""
+    if not autostart_enabled():
+        return False
+    path = autostart_path()
+    try:
+        current = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    if f"Exec={exec_cmd}\n" in current and f"Icon={icon}\n" in current:
+        return False
+    return set_autostart(True, exec_cmd, icon)
 
 
 class History:

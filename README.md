@@ -59,6 +59,7 @@ En el uso diario del proyecto original se identificaron tres puntos clave que mo
 | **Manage Recent Copies…** | Ventana dedicada (desde el botón **Manage** de la paleta o desde el icono de la bandeja) con selección múltiple, *Select all*, **Delete selected**, **Clear all**, borrado individual y reordenamiento con arrastrar y soltar (`⋮⋮`) o botones `↑`/`↓`. |
 | **Accent color…** | Permite elegir cualquier color de acento; el resplandor, las insignias y el contraste del texto se adaptan automáticamente. |
 | **Glass Transparency…** | Control deslizante (10%–100%) para ajustar la opacidad del efecto vidrio oscuro (*smoked glass* a *obsidian*). |
+| **Start with system** | Casilla en el menú del icono en la bandeja para iniciar CtrlWheel automáticamente al encender el equipo (gestiona `~/.config/autostart/ctrlwheel.desktop` según el estándar XDG Autostart). |
 
 Un toque rápido de `Ctrl+V`, los campos de contraseña y los atajos que combinan `Shift`, `Alt` o `Win` no activan la paleta.
 
