@@ -2,91 +2,85 @@
 
 [Español](README.md) · [English](README.en.md)
 
-Una rueda de pegado rápido para `Ctrl+V`
+Un selector flotante rápido de copias recientes para `Ctrl+V`
 
-> **Créditos y aviso de fork:** Este repositorio es un fork de [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), creado originalmente por **Yury Mikhno**. Todo el crédito original le pertenece a él; este fork añade una experiencia nativa en **GTK3 + Cairo** para Linux (X11), interacción con rueda fija al hacer clic, empaquetado nativo `.deb` y mejoras de seguridad.
+> **Créditos y aviso de fork:** Este repositorio es un fork de [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), creado originalmente por **Yury Mikhno**. Todo el crédito original le pertenece a él; este fork transforma la experiencia en **Linux (X11)** en una paleta moderna *dark-glass* enfocada exclusivamente en **Recent Copies**, con borrado individual/por lotes, reordenamiento, atajos rápidos, empaquetado nativo `.deb` y mejoras de seguridad.
 
-Mantén `Ctrl+V` un instante más y aparecerán círculos translúcidos alrededor del cursor para pegar como tabla, texto sin formato, lista o elegir una de las últimas copias.
+Mantén `Ctrl+V` un instante más (~300 ms) y aparecerá una paleta flotante translúcida junto al cursor para elegir, reordenar o limpiar cualquiera de tus últimas 10 copias guardadas. Un toque rápido de `Ctrl+V` sigue pegando normalmente. Todo se ejecuta localmente en tu equipo y nunca se envía nada a la red.
 
 <p align="center">
-  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="Ejemplo de uso de CtrlWheel" width="520" />
+  <img src="docs/screenshots/linux-recent.png" alt="CtrlWheel en Linux mostrando la nueva paleta dark-glass de Recent Copies" width="440" />
 </p>
 
 Autor original: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))  
 Mantenedor del fork: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/mendozalz/ctrl_wheel))
 
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://kernel.org/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![GTK3](https://img.shields.io/badge/GTK3%20%2B%20Cairo-4A86CF?style=for-the-badge&logo=gnome&logoColor=white)](https://www.gtk.org/)
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
-[![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://kernel.org/)
 
 ---
 
-Una herramienta práctica para archivos Markdown, código y texto diario. Un toque rápido de `Ctrl+V` sigue pegando normalmente. Todo se ejecuta localmente en tu equipo y nunca se envía nada a la red.
+## Por qué se realizaron estos cambios
+
+En el uso diario del proyecto original se identificaron tres puntos clave que motivaron la evolución de este fork:
+
+1. **Enfoque exclusivo en `Recent Copies` (se eliminaron *As a table*, *Plain text* y *As a list* en Linux):**
+   - Las secciones de formateo (*As a table*, *Plain text* y *As a list*) resultaban poco funcionales en el flujo real de trabajo y añadían fricción al obligar a pasar primero por una rueda radial para llegar al historial.
+   - Al dejar únicamente **Recent Copies**, mantener `Ctrl+V` abre directamente la lista de copias recientes lista para pegar con un solo clic o pulsando una tecla numérica (`1`–`9` / `0`).
+2. **Gestión real del historial (eliminar individualmente, eliminar por lotes y reordenar):**
+   - Originalmente el historial era de solo lectura: no se podía borrar una copia innecesaria o sensible ni priorizar arriba las copias más repetitivas.
+   - Ahora puedes eliminar copias al vuelo (`×` / `Del`), moverlas de posición (`↑` / `↓` o `Alt+↑`/`Alt+↓`) y abrir el gestor completo (**Manage Recent Copies…**) con casillas de selección múltiple, *Select all*, *Delete selected*, *Clear all* y reordenamiento por arrastrar y soltar (`⋮⋮`).
+3. **Interfaz más moderna y llamativa (*dark-glass*):**
+   - Se rediseñó la UI nativa en **GTK3 + Cairo + PangoCairo** con estética de vidrio oscuro translúcido, resplandor ambiental tintado según tu color de acento, borde luminoso, soporte completo de Unicode/emojis y diálogos de gestión y transparencia estilizados con CSS a juego.
 
 ---
 
-## Qué incluye
+## En qué sistema operativo funciona así y por qué
 
-| Sección | Descripción |
+| Plataforma | Estado en este fork | Motivo |
+| --- | --- | --- |
+| **Linux (X11 / XWayland)** | **Versión principal actualizada** (solo `Recent Copies`, gestor de borrado individual/lotes, reordenamiento, paleta *dark-glass* y paquete `.deb`). | Es el entorno activo de desarrollo, uso y pruebas de este fork (`Python` + `GTK3` + `Cairo` + `PangoCairo` + `AyatanaAppIndicator3` + `python3-xlib` + `xclip`). Requiere **X11** (o XWayland) porque **Wayland puro** impide por seguridad que una aplicación capture globalmente `Ctrl+V` e inyecte pegados en otras ventanas. |
+| **Windows 10 y 11** (`src/CtrlWheel/`) | **Conserva la versión original** del repositorio upstream (rueda con las 4 secciones, sin gestor de borrado/reordenamiento ni rediseño *dark-glass*). | Está escrita en **C# / .NET / WPF**, por lo que compilar, depurar y validar la UI y los hooks nativos requiere un entorno Windows con el SDK de .NET para escritorio. |
+| **macOS** (`desktop/`) | **Conserva la versión original** del repositorio upstream (rueda con las 4 secciones). | Está construida con **Electron + librería nativa Objective-C (`WheelGlass.dylib`)**, lo que requiere macOS y Xcode para compilar, firmar y probar los permisos de Accesibilidad / Input Monitoring. |
+
+---
+
+## Qué incluye en Linux (X11)
+
+| Función | Descripción |
 | --- | --- |
-| **As a table** (Como tabla) | Aparece cuando lo copiado tiene estructura tabular: tabulaciones, tabla Markdown, CSV o columnas alineadas con espacios. Lo pega como tabla. |
-| **Plain text** (Texto plano) | Aparece siempre que haya texto en el portapapeles. Pega el texto sin formato. |
-| **As a list** (Como lista) | Aparece cuando el texto tiene varias líneas o viñetas. Pega una viñeta por línea. |
-| **Recent copies** (Copias recientes) | Guarda en memoria las últimas 10 copias mientras CtrlWheel está activo (de la más reciente a la más antigua). |
-| **Section color** (Color de sección) | Desde el menú del icono en la bandeja del sistema, permite elegir el color de resalte. |
-| **Section Transparency** (Transparencia) | Permite ajustar la opacidad del efecto vidrio (1%–100% en macOS; 10%–100% en Windows y Linux). |
+| **Recent Copies** (Paleta *dark-glass*) | Guarda en memoria las últimas 10 copias mientras CtrlWheel está activo y las abre directamente al mantener `Ctrl+V`. |
+| **Pegado ultrarrápido** | Haz clic en cualquier fila, usa `↑`/`↓` + `Enter`, o pulsa **`1`–`9`** (y **`0`** para la copia #10) para pegar al instante. |
+| **Acciones rápidas en la paleta** | En la fila activa aparecen controles en línea para subir (`↑`), bajar (`↓`) o eliminar (`×`) sin cerrar el panel; también funcionan `Alt+↑`/`Alt+↓` (o `Shift+↑`/`Shift+↓`) y `Delete`/`BackSpace`. |
+| **Manage Recent Copies…** | Ventana dedicada (desde el botón **Manage** de la paleta o desde el icono de la bandeja) con selección múltiple, *Select all*, **Delete selected**, **Clear all**, borrado individual y reordenamiento con arrastrar y soltar (`⋮⋮`) o botones `↑`/`↓`. |
+| **Accent color…** | Permite elegir cualquier color de acento; el resplandor, las insignias y el contraste del texto se adaptan automáticamente. |
+| **Glass Transparency…** | Control deslizante (10%–100%) para ajustar la opacidad del efecto vidrio oscuro (*smoked glass* a *obsidian*). |
 
-Un toque rápido de `Ctrl+V`, los campos de contraseña y los atajos que combinan `Shift`, `Alt` o `Win` no activan la rueda.
-
-<p align="center">
-  <img src="docs/screenshots/macos-wheel.png" alt="CtrlWheel mostrando la rueda y la vista previa de lista" width="329" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/macos-recent.png" alt="CtrlWheel mostrando el historial de copias recientes" width="471" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/macos-color.png" alt="Selector de color de sección" width="360" />
-  <img src="docs/screenshots/macos-transparency.png" alt="Control de transparencia de sección" width="360" />
-</p>
+Un toque rápido de `Ctrl+V`, los campos de contraseña y los atajos que combinan `Shift`, `Alt` o `Win` no activan la paleta.
 
 ---
 
 ## Instalación y uso
 
-### Linux (X11)
+### Linux (X11) — Versión recomendada con todas las mejoras
 
-Requiere una sesión **X11** (o XWayland). Wayland puro no permite capturar el atajo global `Ctrl+V`.
+Requiere una sesión **X11** (o XWayland) y dependencias estándar de GTK3 en Debian / Ubuntu.
 
-Este fork mejora la versión de Linux con:
-- Rueda translúcida nativa en **GTK3 + Cairo**.
-- Icono de bandeja nativo con **AyatanaAppIndicator3**.
-- **Rueda fija al soltar `Ctrl+V`**: mantén `Ctrl+V` (~300 ms) para abrirla, suelta las teclas y haz **clic** en una opción o en cualquier fila de *Recent copies* para pegar (también puedes moverte con `↑`/`↓` y confirmar con `Enter`, o cancelar con `Esc` / clic derecho / clic fuera).
-- Filtrado de *auto-repeat* de X11 y bloqueo de instancia única.
-
-#### Opción 1: Instalar desde el Release `.deb` (Debian / Ubuntu)
-
-Descarga **`ctrlwheel_1.3.0_all.deb`** desde [Releases de este fork](https://github.com/mendozalz/ctrl_wheel/releases/latest) e instálalo:
-
-```bash
-sudo apt install ./ctrlwheel_1.3.0_all.deb
-ctrlwheel &
-```
-
-#### Opción 2: Compilar el paquete `.deb` desde el código fuente
+#### Opción 1: Compilar e instalar el paquete `.deb` (Debian / Ubuntu)
 
 ```bash
 git clone https://github.com/mendozalz/ctrl_wheel.git
 cd ctrl_wheel
 bash linux/build-deb.sh
-sudo apt install ./dist/ctrlwheel_1.3.0_all.deb
+sudo apt install --reinstall ./dist/ctrlwheel_1.3.0_all.deb
 ctrlwheel &
 ```
 
-#### Opción 3: Ejecutar directamente desde el código fuente
+#### Opción 2: Ejecutar directamente desde el código fuente
 
 ```bash
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 xclip python3-venv
@@ -97,16 +91,14 @@ El icono aparecerá en la bandeja del sistema.
 
 ---
 
-### Windows 10 y 11
+### Windows 10 y 11 (implementación original)
+
+> **Nota:** Esta versión conserva la rueda original de 4 secciones (*As a table*, *Plain text*, *As a list* y *Recent copies*).
 
 El mismo ejecutable `CtrlWheel.exe` funciona en Windows 10 y Windows 11. Al abrirlo se ejecuta en la bandeja del sistema sin ventanas visibles (y ofrece la opción *Start with Windows* en el menú del icono).
 
-#### Compilar `CtrlWheel.exe` desde este repositorio
-
 Requisitos en Windows:
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (con soporte de escritorio para Windows).
-
-Pasos en PowerShell o terminal:
 
 ```powershell
 git clone https://github.com/mendozalz/ctrl_wheel.git
@@ -114,13 +106,13 @@ cd ctrl_wheel
 dotnet publish src/CtrlWheel/CtrlWheel.csproj -c Release -o publish
 ```
 
-Esto genera un único ejecutable autocontenido en **`publish\CtrlWheel.exe`** (`win-x64`, con .NET incluido, listo para ejecutar sin instalar nada adicional).
-
-> También puedes descargar compilaciones previas oficiales desde los [releases del repositorio original](https://github.com/Duneholy/ctrl_wheel/releases).
+Esto genera un único ejecutable autocontenido en **`publish\CtrlWheel.exe`** (`win-x64`). También puedes descargar compilaciones previas oficiales desde los [releases del repositorio original](https://github.com/Duneholy/ctrl_wheel/releases).
 
 ---
 
-### macOS
+### macOS (implementación original)
+
+> **Nota:** Esta versión conserva la rueda original de 4 secciones (*As a table*, *Plain text*, *As a list* y *Recent copies*).
 
 En macOS el atajo es `Command+V`. Mantén `Command+V` un instante más para abrir la rueda; haz clic en una sección o en el botón central **Paste** para pegar, o pulsa `Esc` para cancelar.
 
@@ -128,21 +120,25 @@ En macOS el atajo es `Command+V`. Mantén `Command+V` un instante más para abri
 2. Abre el archivo `.dmg` y ejecuta **`Install CtrlWheel.command`**.
 3. Activa **CtrlWheel** en **Privacidad y seguridad → Accesibilidad** y **Supervisión de entrada (Input Monitoring)**.
 
+<p align="center">
+  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="Ejemplo de uso original de CtrlWheel" width="480" />
+</p>
+
 ---
 
 ## Estructura del proyecto
 
 ```text
-src/CtrlWheel/       # Windows 10 y 11 (C# / .NET / WPF)
-desktop/             # macOS (Electron)
-linux/               # Linux X11 (Python / GTK3 / AyatanaAppIndicator3 / build-deb.sh)
-shared/              # Lógica compartida y rueda GTK3+Cairo para Linux
+linux/               # Linux X11 (Python / GTK3 / AyatanaAppIndicator3 / build-deb.sh) — versión principal del fork
+shared/              # Lógica del historial (borrar individual/lotes, reordenar) y UI dark-glass GTK3+Cairo+PangoCairo
+src/CtrlWheel/       # Windows 10 y 11 (C# / .NET / WPF — upstream original)
+desktop/             # macOS (Electron — upstream original)
 ```
 
 La configuración se guarda localmente en:
+- **Linux:** `~/.config/CtrlWheel`
 - **Windows:** `%APPDATA%\CtrlWheel`
 - **macOS:** `~/Library/Application Support/CtrlWheel`
-- **Linux:** `~/.config/CtrlWheel`
 
 Las copias recientes viven únicamente en memoria mientras el programa está en ejecución.
 

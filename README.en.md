@@ -2,92 +2,81 @@
 
 [Español](README.md) · [English](README.en.md)
 
-A paste wheel for Ctrl+V
+A sleek floating Recent Copies picker for `Ctrl+V`
 
-> **Fork Notice & Credits:** This repository is a fork of [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), originally created by **Yury Mikhno**. All original credit belongs to him — this fork adds a native GTK3/Cairo Linux (X11) experience, sticky click-to-paste wheel interaction, native `.deb` packaging, and security hardening.
+> **Fork Notice & Credits:** This repository is a fork of [Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel), originally created by **Yury Mikhno**. All original credit belongs to him — this fork turns the **Linux (X11)** version into a modern dark-glass **Recent Copies** palette with individual/batch deletion, reordering, instant number-key paste, native `.deb` packaging, and security hardening.
 
-Hold V a little longer and translucent glass circles appear around the cursor: a table, plain text, a list, or one of the last copies.
+Hold `Ctrl+V` a moment longer (~300 ms) and a translucent dark-glass palette opens right by the cursor so you can paste, reorder, or delete any of your last 10 saved copies. A quick `Ctrl+V` still pastes as usual. Everything stays local on your machine and is never sent anywhere.
 
 <p align="center">
-  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="CtrlWheel example gif" width="520" />
+  <img src="docs/screenshots/linux-recent.png" alt="CtrlWheel on Linux showing the modern dark-glass Recent Copies palette" width="440" />
 </p>
 
-Original Author: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))
+Original Author: **Yury Mikhno** ([Duneholy/ctrl_wheel](https://github.com/Duneholy/ctrl_wheel))  
 Linux Fork Maintainer: **mendozalz** ([mendozalz/ctrl_wheel](https://github.com/mendozalz/ctrl_wheel))
 
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://kernel.org/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![GTK3](https://img.shields.io/badge/GTK3%20%2B%20Cairo-4A86CF?style=for-the-badge&logo=gnome&logoColor=white)](https://www.gtk.org/)
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
-[![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://kernel.org/)
 
 ---
 
-A handy tool for Markdown files and code. A short Ctrl+V still pastes the text as usual. Everything stays on your computer and is never sent anywhere.
+## Why These Changes Were Made
+
+Three practical reasons drove the redesign in this fork:
+
+1. **Focused exclusively on `Recent Copies` (*As a table*, *Plain text*, and *As a list* removed on Linux):**
+   - In everyday usage, the extra formatting sections (*As a table*, *Plain text*, *As a list*) added little practical value while forcing an extra radial-wheel step before reaching recent clipboard history.
+   - Keeping only **Recent Copies** lets holding `Ctrl+V` jump straight into your saved copies ready to paste with a single click or number key (`1`–`9` / `0`).
+2. **Full clipboard history management (individual delete, batch delete, and reordering):**
+   - Upstream only offered a read-only list of the last 10 copies, with no way to remove unwanted/sensitive entries or move frequently pasted snippets to the top.
+   - You can now delete (`×` / `Del`) and reorder (`↑` / `↓` or `Alt+↑`/`Alt+↓`) directly in the floating palette, or open the full **Manage Recent Copies…** dialog with multi-select checkboxes, *Select all*, **Delete selected**, **Clear all**, individual delete, and drag-and-drop (`⋮⋮`) or button reordering.
+3. **Modern dark-glass visual overhaul:**
+   - Rebuilt the Linux UI using **GTK3 + Cairo + PangoCairo** with dark smoked glass, multi-layered drop shadows, dynamic accent-tinted ambient glow, luminous rim highlights, full Unicode/emoji rendering, and matching styled dialogs for managing copies and glass transparency.
 
 ---
 
-## What's inside
+## Supported Operating System & Why
 
-| Section | Description |
+| Platform | Status in this fork | Reason |
+| --- | --- | --- |
+| **Linux (X11 / XWayland)** | **Active flagship version** (`Recent Copies` only, individual & batch delete, reordering, dark-glass UI, and `.deb` packaging). | This is the active development and daily-use environment for this fork (`Python` + `GTK3` + `Cairo` + `PangoCairo` + `AyatanaAppIndicator3` + `python3-xlib` + `xclip`). It requires **X11** (or XWayland) because **pure Wayland** blocks global `Ctrl+V` key grabs and cross-window paste injection by design. |
+| **Windows 10 & 11** (`src/CtrlWheel/`) | **Unchanged upstream version** (full 4-section wheel, without history manager or dark-glass redesign). | Built with **C# / .NET / WPF**, requiring a Windows environment and the desktop .NET SDK to build and verify native hooks and UI. |
+| **macOS** (`desktop/`) | **Unchanged upstream version** (full 4-section wheel). | Built with **Electron + Objective-C (`WheelGlass.dylib`)**, requiring macOS and Xcode to build, sign, and test Accessibility / Input Monitoring permissions. |
+
+---
+
+## What's Inside on Linux (X11)
+
+| Feature | Description |
 | --- | --- |
-| As a table | Appears when the copy is a table: tabs, a Markdown table, CSV, or columns lined up with spaces. Pastes it as a table. |
-| Plain text | Appears whenever the clipboard has text. Pastes that text unchanged. |
-| As a list | Appears when the copy has lines or list markers. Pastes one bullet per line. |
-| Recent copies | The last 10 texts copied while CtrlWheel is running, newest first. Aim at a row under the wheel and let go of V. |
-| Section color | Right-click the tray icon, the item just after Sections. A round palette, like Photoshop. Select applies the color. |
-| Section Transparency | The next item. On macOS the slider runs from 1% (clear glass) to 100% (opaque frost). On Windows and Linux it starts at 10%. 100% is fully opaque. OK applies it. |
+| **Recent Copies** (Dark-glass palette) | Keeps the last 10 copies in memory while CtrlWheel runs and opens immediately when holding `Ctrl+V`. |
+| **Instant paste** | Click any row, navigate with `↑`/`↓` + `Enter`, or press **`1`–`9`** (and **`0`** for item #10) to paste immediately. |
+| **Inline palette controls** | Hovering/selecting a row reveals vector **`↑`**, **`↓`**, and **`×`** buttons right in the card; keyboard shortcuts `Alt+↑`/`Alt+↓` (or `Shift+↑`/`Shift+↓`) and `Delete`/`BackSpace` also work live. |
+| **Manage Recent Copies…** | Dedicated dark-glass GTK dialog (via the palette's **Manage** button or the tray menu) with multi-select checkboxes, *Select all*, **Delete selected**, **Clear all**, per-row delete, and drag-and-drop (`⋮⋮`) or `↑`/`↓` reordering. |
+| **Accent color…** | Pick any highlight color; ambient glows, pills, borders, and text contrast adapt automatically. |
+| **Glass Transparency…** | Slider from 10% (sleek smoked glass) to 100% (solid obsidian). |
 
-A quick Ctrl+V, a password field, and shortcuts that also use Shift, Alt, or Win leave the wheel alone.
-
-<p align="center">
-  <img src="docs/screenshots/macos-wheel.png" alt="CtrlWheel on macOS with As a list selected and its paste preview open" width="329" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/macos-recent.png" alt="CtrlWheel on macOS with recent copies open, newest first" width="471" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/macos-color.png" alt="Section color: a round palette and a Select button" width="360" />
-  <img src="docs/screenshots/macos-transparency.png" alt="Section Transparency on macOS, with a slider from 1% clear glass to 100% opaque frost" width="360" />
-</p>
+A quick `Ctrl+V`, password fields, and shortcuts combining `Shift`, `Alt`, or `Win` leave the palette alone.
 
 ---
 
-## Launch
+## Installation & Usage
 
-### Windows 10 and 11
+### Linux (X11) — Recommended version with all fork features
 
-The same `CtrlWheel.exe` runs on Windows 10 and Windows 11. Double-click **`CtrlWheel.exe`**. No window appears: the program sits in the tray. Quit closes it.
-
-From the first launch it starts with Windows. Turn that off in the tray, under Start with Windows.
-
-The ready file is in [releases](https://github.com/Duneholy/ctrl_wheel/releases). A clone of the repo does not include it: build it yourself from `src/CtrlWheel`.
-
-### macOS
-
-On a Mac, paste is Command+V. Hold Command and V a little longer and the wheel opens. Click a section, or the center **Paste** button, to paste without letting go of the keys. The center pastes the copy in its original format. Esc closes the wheel and pastes nothing.
-
-1. Download **`CtrlWheel-1.3.0.dmg`** from [GitHub Releases](https://github.com/Duneholy/ctrl_wheel/releases/latest). One disk image covers Apple Silicon and Intel Macs.
-2. Open the disk image and run **`Install CtrlWheel.command`**. If macOS asks the first time, choose Open.
-3. Turn **CtrlWheel** on under **Device management & data access** (Управление устройством и доступ к данным) and **Input Monitoring** (Мониторинг ввода). If a switch is already on from an older copy, remove that row and add `/Applications/CtrlWheel.app`.
-
-In the tray, **Permissions → Launch at startup** shows whether CtrlWheel opens at login. Click it to open Login Items, where you can add or remove CtrlWheel.
-
-The installer copies the app into Applications and signs that copy on this Mac. The disk image itself stays unsigned.
-
-### Linux (X11)
-
-You need an X11 session (or XWayland). Wayland without X11 does not hand over the global `Ctrl+V` key.
-
-This fork upgrades the Linux version to a native **GTK3 + Cairo** translucent glass wheel with an **AyatanaAppIndicator3** system tray icon, single-instance locking, X11 auto-repeat filtering, and sticky click-to-paste interaction (hold `Ctrl+V` ~300 ms to open, release keys, click an option or recent copy to paste, or press `Esc` / right-click to cancel).
+Requires an **X11** (or XWayland) session.
 
 #### Build & Install `.deb` (Debian / Ubuntu)
 
 ```bash
+git clone https://github.com/mendozalz/ctrl_wheel.git
+cd ctrl_wheel
 bash linux/build-deb.sh
-sudo apt install ./dist/ctrlwheel_1.3.0_all.deb
+sudo apt install --reinstall ./dist/ctrlwheel_1.3.0_all.deb
 ctrlwheel &
 ```
 
@@ -102,27 +91,39 @@ The icon appears in the system tray.
 
 ---
 
-## Where to start
+### Windows 10 and 11 (upstream implementation)
 
-1. Launch `CtrlWheel.exe`.
-2. Copy some text and hold Ctrl+V a little longer than usual.
-3. Aim at a section and let go of V. Esc, or the center of the wheel, pastes nothing.
-4. The highlight color changes from a right-click on the tray icon.
+> **Note:** Keeps the original 4-section wheel (*As a table*, *Plain text*, *As a list*, and *Recent copies*).
+
+The same `CtrlWheel.exe` runs on Windows 10 and Windows 11. Build from `src/CtrlWheel` with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`dotnet publish src/CtrlWheel/CtrlWheel.csproj -c Release -o publish`) or download official builds from [upstream releases](https://github.com/Duneholy/ctrl_wheel/releases).
+
+### macOS (upstream implementation)
+
+> **Note:** Keeps the original 4-section wheel (*As a table*, *Plain text*, *As a list*, and *Recent copies*).
+
+Download **`CtrlWheel-1.3.0.dmg`** from [upstream releases](https://github.com/Duneholy/ctrl_wheel/releases/latest), run `Install CtrlWheel.command`, and grant Accessibility + Input Monitoring permissions.
+
+<p align="center">
+  <img src="docs/screenshots/ctrlwheel_gif.gif" alt="Original upstream CtrlWheel demo" width="480" />
+</p>
 
 ---
 
-## How it's built
+## Project Structure
 
+```text
+linux/               # Linux X11 (Python / GTK3 / AyatanaAppIndicator3 / build-deb.sh) — active fork target
+shared/              # History operations (single/batch delete, reorder) & dark-glass GTK3+Cairo+PangoCairo UI
+src/CtrlWheel/       # Windows 10 and 11 (C# / .NET / WPF — upstream)
+desktop/             # macOS (Electron — upstream)
 ```
-src/CtrlWheel/         # Windows 10 and 11
-desktop/             # macOS, the app inside the dmg
-linux/               # Linux (X11)
-shared/              # shared section logic for Linux
-```
 
-Settings and a short log live in `%APPDATA%\CtrlWheel` on Windows. On macOS that is `~/Library/Application Support/CtrlWheel`, on Linux `~/.config/CtrlWheel`. The log records only what happened, never the copied text itself. Recent copies stay in memory while the program is running.
+Settings live locally in:
+- **Linux:** `~/.config/CtrlWheel`
+- **Windows:** `%APPDATA%\CtrlWheel`
+- **macOS:** `~/Library/Application Support/CtrlWheel`
 
-Stack: **C#**, **.NET**, **WPF**.
+Recent copies stay in memory only while the program is running.
 
 ---
 

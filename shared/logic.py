@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import json
 import math
 import re
@@ -27,11 +28,8 @@ def load_settings() -> dict:
     data = {
         "on": True,
         "holdMs": 300,
-        "plain": True,
-        "list": True,
         "recent": True,
-        "table": True,
-        "accent": "314B8E",
+        "accent": "4F7CFF",
         "opacity": minimum_opacity,
     }
     try:
@@ -42,8 +40,8 @@ def load_settings() -> dict:
     except (OSError, json.JSONDecodeError):
         pass
     data["holdMs"] = min(1500, max(150, int(data.get("holdMs") or 300)))
-    accent = str(data.get("accent") or "314B8E").strip().lstrip("#")
-    data["accent"] = accent.upper() if re.fullmatch(r"[0-9A-Fa-f]{6}", accent) else "314B8E"
+    accent = str(data.get("accent") or "4F7CFF").strip().lstrip("#")
+    data["accent"] = accent.upper() if re.fullmatch(r"[0-9A-Fa-f]{6}", accent) else "4F7CFF"
     try:
         opacity = int(data.get("opacity", minimum_opacity))
     except (TypeError, ValueError):
@@ -72,6 +70,47 @@ class History:
             self.items.remove(text)
         self.items.insert(0, text)
         del self.items[CAP:]
+
+    def remove_at(self, index: int) -> bool:
+        if 0 <= index < len(self.items):
+            del self.items[index]
+            return True
+        return False
+
+    def remove_indices(self, indices: Iterable[int]) -> int:
+        valid = sorted({i for i in indices if 0 <= i < len(self.items)}, reverse=True)
+        for i in valid:
+            del self.items[i]
+        return len(valid)
+
+    def clear(self) -> int:
+        count = len(self.items)
+        self.items.clear()
+        return count
+
+    def move(self, from_index: int, to_index: int) -> bool:
+        n = len(self.items)
+        if not (0 <= from_index < n and 0 <= to_index < n) or from_index == to_index:
+            return False
+        item = self.items.pop(from_index)
+        self.items.insert(to_index, item)
+        return True
+
+    def replace(self, items: Iterable[str]) -> None:
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for raw in items:
+            text = str(raw).replace("\r\n", "\n").replace("\r", "\n")
+            if not text.strip():
+                continue
+            if len(text) > 200_000:
+                text = text[:200_000]
+            if text not in seen:
+                seen.add(text)
+                cleaned.append(text)
+                if len(cleaned) >= CAP:
+                    break
+        self.items = cleaned
 
 
 _BULLET = re.compile(r"^\s*(?:[-*•·–—▪◦○●]|\d{1,3}[.)]|[a-zA-Z][.)])\s+")
@@ -110,19 +149,10 @@ def as_table(rows: list[list[str]]) -> str:
 
 
 def sections_for(text: str, settings: dict, history: History) -> list[tuple[str, str, str]]:
-    """(id, label, text to paste), in wheel order."""
-    found: list[tuple[str, str, str]] = []
-    if text.strip():
-        rows = parse_table(text) if settings.get("table", True) else None
-        if rows:
-            found.append(("table", "As a table", as_table(rows)))
-        if settings.get("plain", True):
-            found.append(("plain", "Plain text", text))
-        if settings.get("list", True) and list_items(text):
-            found.append(("list", "As a list", as_list(text)))
-    if settings.get("recent", True) and history.items:
-        found.append(("history", "Recent", history.items[0]))
-    return found
+    """Only Recent copies section is active."""
+    if history.items:
+        return [("history", "Recent", history.items[0])]
+    return []
 
 
 def section_at(dx: float, dy: float, count: int, inner: float = 50) -> int:

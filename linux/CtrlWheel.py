@@ -47,8 +47,8 @@ except (ImportError, ValueError):
 from Xlib import X, XK, display
 from Xlib.ext import xtest
 
-from logic import History, load_settings, save_settings, sections_for
-from ui_gtk import Wheel, color_dialog, transparency_dialog
+from logic import History, load_settings, save_settings
+from ui_gtk import Wheel, color_dialog, history_dialog, transparency_dialog
 
 V_KEYSYM = XK.string_to_keysym("v")
 SENSITIVE_TARGETS = {"x-kde-passwordmanagerhint", "application/x-kde-passwordmanagerhint"}
@@ -137,6 +137,19 @@ class App:
         self.kp_ret_code = self.display.keysym_to_keycode(XK.XK_KP_Enter)
         self.up_code = self.display.keysym_to_keycode(XK.XK_Up)
         self.down_code = self.display.keysym_to_keycode(XK.XK_Down)
+        self.del_code = self.display.keysym_to_keycode(XK.XK_Delete)
+        self.bs_code = self.display.keysym_to_keycode(XK.XK_BackSpace)
+        self._digit_map: dict[int, int] = {}
+        for digit, idx in (
+            ("1", 0), ("2", 1), ("3", 2), ("4", 3), ("5", 4),
+            ("6", 5), ("7", 6), ("8", 7), ("9", 8), ("0", 9),
+        ):
+            for sym_name in (digit, f"KP_{digit}"):
+                ks = XK.string_to_keysym(sym_name)
+                if ks:
+                    kc = self.display.keysym_to_keycode(ks)
+                    if kc:
+                        self._digit_map[kc] = idx
         self._grab_masks = (
             X.ControlMask,
             X.ControlMask | X.LockMask,
@@ -149,9 +162,7 @@ class App:
         self.wheel.on_click = self.on_wheel_click
         self.pending = False
         self.open = False
-        self.history_locked = False
         self.down_at = 0.0
-        self.sections: list[tuple[str, str, str]] = []
         self._last_clip = ""
         self._suspended = False
         self._cleaned_up = False
@@ -160,6 +171,7 @@ class App:
         self._check_items: dict[str, Gtk.CheckMenuItem] = {}
         self._updating_menu = False
         self._last_draw_state = None
+        self._last_ptr: tuple[int, int] | None = None
 
         self._setup_tray()
         GLib.timeout_add(20, self.pump)
@@ -210,29 +222,17 @@ class App:
         self._check_items["on"] = on_item
         menu.append(on_item)
 
-        sections_item = Gtk.MenuItem(label="Sections")
-        sections_menu = Gtk.Menu()
-        for key, label in (
-            ("table", "As a table"),
-            ("plain", "Plain text"),
-            ("list", "As a list"),
-            ("recent", "Recent copies"),
-        ):
-            item = Gtk.CheckMenuItem(label=label)
-            item.set_active(bool(self.settings.get(key, True)))
-            item.connect("toggled", self._on_toggle_item, key)
-            self._check_items[key] = item
-            sections_menu.append(item)
-        sections_item.set_submenu(sections_menu)
-        menu.append(sections_item)
-
         menu.append(Gtk.SeparatorMenuItem())
 
-        color_item = Gtk.MenuItem(label="Section color…")
+        manage_item = Gtk.MenuItem(label="Manage Recent Copies…")
+        manage_item.connect("activate", lambda _w: self.manage_history())
+        menu.append(manage_item)
+
+        color_item = Gtk.MenuItem(label="Accent color…")
         color_item.connect("activate", lambda _w: self.pick_color())
         menu.append(color_item)
 
-        transp_item = Gtk.MenuItem(label="Section Transparency…")
+        transp_item = Gtk.MenuItem(label="Glass Transparency…")
         transp_item.connect("activate", lambda _w: self.pick_transparency())
         menu.append(transp_item)
 
@@ -260,10 +260,22 @@ class App:
         return False
 
     def pick_transparency(self) -> bool:
-        picked = transparency_dialog(self.settings.get("opacity", 10))
+        picked = transparency_dialog(self.settings.get("opacity", 10), accent=self.settings["accent"])
         if picked:
             self.settings["opacity"] = picked
             save_settings(self.settings)
+        return False
+
+    def manage_history(self) -> bool:
+        if self.open:
+            self.close_wheel(False)
+        self.note_clip()
+        updated = history_dialog(list(self.history.items), accent=self.settings["accent"])
+        if updated is not None:
+            self.history.replace(updated)
+            current_clip = clip_get()
+            if current_clip:
+                self._last_clip = current_clip
         return False
 
     def note_clip(self) -> None:
@@ -318,41 +330,27 @@ class App:
 
     def open_wheel(self) -> None:
         self.note_clip()
-        text = clip_get()
-        self.sections = sections_for(text, self.settings, self.history)
-        if not self.sections:
+        if not self.history.items:
             self.pending = False
             self.send_ctrl_v()
             return
         self.open = True
         self.pending = False
-        self.history_locked = False
         self._last_draw_state = None
+        self._last_ptr = None
         x, y = self.pointer()
-        self.wheel.show(x, y, self.sections, self.history.items, self.settings["accent"], self.settings.get("opacity", 10))
+        self.wheel.show(x, y, self.history.items, self.settings["accent"], self.settings.get("opacity", 10))
         self.root_win.grab_keyboard(True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
         self._allow(X.AsyncKeyboard, X.CurrentTime)
 
-    def _history_index(self) -> int:
-        for i, sec in enumerate(self.sections):
-            if sec[0] == "history":
-                return i
-        return -1
-
-    def _effective_aim(self, ptr: tuple[int, int]) -> tuple[int, int | None]:
-        hist_idx = self._history_index()
-        row = self.wheel.history_row_at(ptr) if hist_idx >= 0 else None
-        if row is not None and (self.history_locked or self.wheel.aim_index == hist_idx):
-            return hist_idx, row
-        orb = self.wheel.orb_at(ptr)
-        if orb is not None:
-            if orb != hist_idx:
-                self.history_locked = False
-            return orb, row
-        if self.history_locked and hist_idx >= 0:
-            return hist_idx, row
-        aim = self.wheel.aim(ptr, len(self.sections))
-        return aim, row
+    def _sync_wheel_history(self) -> None:
+        if not self.history.items:
+            self.close_wheel(False)
+            return
+        self.wheel.row = max(0, min(self.wheel.row, len(self.history.items) - 1))
+        self.wheel.history = self.history.items
+        self._last_draw_state = None
+        self.wheel.redraw()
 
     def on_wheel_click(self, x_root: int, y_root: int, button: int) -> None:
         if not self.open:
@@ -361,40 +359,45 @@ class App:
             self.close_wheel(False)
             return
         ptr = (x_root, y_root)
-        hist_idx = self._history_index()
-        row = self.wheel.history_row_at(ptr) if hist_idx >= 0 else None
-        if row is not None and (self.history_locked or self.wheel.aim_index == hist_idx) and 0 <= row < len(self.history.items):
+        if self.wheel.history_manage_at(ptr):
+            self.close_wheel(False)
+            GLib.idle_add(self.manage_history)
+            return
+        action = self.wheel.history_action_at(ptr)
+        if action is not None:
+            kind, act_row = action
+            if kind == "up" and act_row > 0:
+                if self.history.move(act_row, act_row - 1):
+                    self.wheel.row = act_row - 1
+                    self._sync_wheel_history()
+            elif kind == "down" and act_row < len(self.history.items) - 1:
+                if self.history.move(act_row, act_row + 1):
+                    self.wheel.row = act_row + 1
+                    self._sync_wheel_history()
+            elif kind == "delete":
+                if self.history.remove_at(act_row):
+                    current_clip = clip_get()
+                    if current_clip:
+                        self._last_clip = current_clip
+                    self._sync_wheel_history()
+            return
+        row = self.wheel.history_row_at(ptr)
+        if row is not None and 0 <= row < len(self.history.items):
             self.close_wheel(True, chosen_text=self.history.items[row])
             return
-        orb = self.wheel.orb_at(ptr)
-        if orb is not None and 0 <= orb < len(self.sections):
-            if self.sections[orb][0] == "history":
-                self.history_locked = True
-                self._last_draw_state = None
-                return
-            self.close_wheel(True, chosen_text=self.sections[orb][2])
+        if self.wheel.panel_contains(ptr):
             return
         self.close_wheel(False)
 
     def close_wheel(self, paste: bool, chosen_text: str | None = None) -> None:
         text: str | None = chosen_text
         try:
-            if paste and text is None and self.sections:
-                ptr = self.pointer()
-                aim, row = self._effective_aim(ptr)
-                if row is not None and 0 <= row < len(self.history.items) and aim >= 0 and self.sections[aim][0] == "history":
-                    text = self.history.items[row]
-                elif 0 <= aim < len(self.sections):
-                    if self.sections[aim][0] == "history":
-                        if 0 <= self.wheel.row < len(self.history.items):
-                            text = self.history.items[self.wheel.row]
-                    else:
-                        text = self.sections[aim][2]
+            if paste and text is None and 0 <= self.wheel.row < len(self.history.items):
+                text = self.history.items[self.wheel.row]
         finally:
             self.wheel.hide()
             self.open = False
             self.pending = False
-            self.history_locked = False
             self._last_draw_state = None
             try:
                 self.display.ungrab_keyboard(X.CurrentTime)
@@ -446,15 +449,42 @@ class App:
             self.close_wheel(True)
             return
 
+        if self.open and down and code in self._digit_map and not (ev.state & (X.ControlMask | X.Mod1Mask)):
+            idx = self._digit_map[code]
+            if 0 <= idx < len(self.history.items):
+                self.close_wheel(True, chosen_text=self.history.items[idx])
+                return
+
         if self.open and down and code == self.up_code and self.history.items:
-            self.wheel.row = (self.wheel.row - 1) % len(self.history.items)
-            self._last_draw_state = None
+            reorder_mod = bool(ev.state & (X.Mod1Mask | X.ShiftMask))
+            if reorder_mod and self.wheel.row > 0:
+                if self.history.move(self.wheel.row, self.wheel.row - 1):
+                    self.wheel.row -= 1
+                    self._sync_wheel_history()
+            else:
+                self.wheel.row = (self.wheel.row - 1) % len(self.history.items)
+                self._last_draw_state = None
             self._allow(X.AsyncKeyboard, ev.time)
             return
 
         if self.open and down and code == self.down_code and self.history.items:
-            self.wheel.row = (self.wheel.row + 1) % len(self.history.items)
-            self._last_draw_state = None
+            reorder_mod = bool(ev.state & (X.Mod1Mask | X.ShiftMask))
+            if reorder_mod and self.wheel.row < len(self.history.items) - 1:
+                if self.history.move(self.wheel.row, self.wheel.row + 1):
+                    self.wheel.row += 1
+                    self._sync_wheel_history()
+            else:
+                self.wheel.row = (self.wheel.row + 1) % len(self.history.items)
+                self._last_draw_state = None
+            self._allow(X.AsyncKeyboard, ev.time)
+            return
+
+        if self.open and down and code in (self.del_code, self.bs_code) and self.history.items:
+            if self.history.remove_at(self.wheel.row):
+                current_clip = clip_get()
+                if current_clip:
+                    self._last_clip = current_clip
+                self._sync_wheel_history()
             self._allow(X.AsyncKeyboard, ev.time)
             return
 
@@ -514,16 +544,20 @@ class App:
 
             if self.open:
                 ptr = self.pointer()
-                aim, row = self._effective_aim(ptr)
-                if row is not None:
+                row = self.wheel.history_row_at(ptr)
+                if row is not None and ptr != self._last_ptr:
                     self.wheel.row = row
+                self._last_ptr = ptr
+                hover = self.wheel.hover_at(ptr)
                 opacity = self.settings.get("opacity", 10)
                 accent = self.settings["accent"]
-                state = (aim, self.wheel.row, opacity, accent, len(self.sections), self.history_locked)
+                state = (self.wheel.row, hover, opacity, accent, len(self.history.items))
                 if state != self._last_draw_state:
                     self._last_draw_state = state
+                    self.wheel.hover_target = hover
                     self.wheel.opacity = opacity
-                    self.wheel.draw(self.sections, aim, accent)
+                    self.wheel.accent = accent
+                    self.wheel.redraw()
 
             if int(time.monotonic() * 2) != getattr(self, "_tick", None):
                 self._tick = int(time.monotonic() * 2)
